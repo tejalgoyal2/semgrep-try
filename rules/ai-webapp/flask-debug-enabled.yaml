@@ -1,0 +1,17 @@
+rules:
+  - id: flask-debug-enabled
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Flask runs with debug=True. The Werkzeug debugger lets anyone who can
+      reach the app run Python on the server. Read debug from the environment
+      and default it to off.
+    metadata:
+      category: security
+      cwe: "CWE-489: Active Debug Code"
+      owasp: "A05:2021 - Security Misconfiguration"
+      confidence: HIGH
+      ai-pattern: "tutorial app.run(debug=True) shipped as is"
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: $APP.debug = True

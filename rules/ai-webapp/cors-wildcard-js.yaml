@@ -1,0 +1,28 @@
+rules:
+  - id: cors-wildcard-js
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      CORS lets any website call this API from a visitor's browser. Generated
+      code adds this to silence a CORS error. List the exact origins that need
+      access instead, and never combine a reflected or * origin with credentials.
+    metadata:
+      category: security
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      owasp: "A05:2021 - Security Misconfiguration"
+      confidence: MEDIUM
+      ai-pattern: "cors() added to make a browser error go away"
+    pattern-either:
+      - pattern: cors()
+      - pattern: |
+          cors({..., origin: "*", ...})
+      - pattern: |
+          cors({..., origin: true, ...})
+      - pattern: |
+          {..., "Access-Control-Allow-Origin": "*", ...}
+      - pattern: $H.set("Access-Control-Allow-Origin", "*")
+      - pattern: $H.append("Access-Control-Allow-Origin", "*")
+      - pattern: $RES.setHeader("Access-Control-Allow-Origin", "*")
+      - pattern: $RES.header("Access-Control-Allow-Origin", "*")
+      # reflecting the caller's Origin is * in disguise
+      - pattern: $H.set("Access-Control-Allow-Origin", $REQ.headers.get("Origin"))

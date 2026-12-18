@@ -1,0 +1,36 @@
+rules:
+  - id: sql-built-from-strings-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      SQL text is built by string interpolation or concatenation and passed to
+      $Q(). If any part comes from the request this is SQL injection. Use
+      placeholders (?, $1, ?1) and pass values with bind() or the params array.
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+      confidence: MEDIUM
+      ai-pattern: "template literal used because it reads naturally"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q(`...${$X}...`, ...)
+          - pattern: $DB.$Q("$S" + $X, ...)
+          - pattern: $DB.$Q($A + $X, ...)
+          - patterns:
+              - pattern-inside: |
+                  $SQL = `...${$X}...`;
+                  ...
+              - pattern: $DB.$Q($SQL, ...)
+      - metavariable-regex:
+          metavariable: $Q
+          regex: ^(query|prepare|exec|execute|raw|unsafe|\$queryRawUnsafe|\$executeRawUnsafe)$
+      - pattern-not: $DB.$Q("..." + "...", ...)
+      # Identifiers (table names) can't be bound as parameters. Interpolating
+      # one is safe when it comes from a fixed list in the same function.
+      - pattern-not-inside: |
+          for (const $X of [...]) { ... }
+      - pattern-not-inside: for (const $X of [...]) $BODY;
+      - pattern-not-inside: |
+          if (![...].includes($X)) throw $E;
+          ...

@@ -1,0 +1,28 @@
+rules:
+  - id: error-detail-leak
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The caught error's $P is sent back to the client. Stack traces and driver
+      messages reveal file paths, SQL, table names and library versions. Log
+      the error server-side and return a generic message with a request ID.
+    metadata:
+      category: security
+      cwe: "CWE-209: Generation of Error Message Containing Sensitive Information"
+      owasp: "A05:2021 - Security Misconfiguration"
+      confidence: MEDIUM
+      ai-pattern: "catch block that returns err.message 'for debugging'"
+    patterns:
+      - pattern-inside: |
+          try { ... } catch ($E) { ... }
+      - pattern-either:
+          - pattern: '$RES.json({..., $K: $E.$P, ...})'
+          - pattern: $RES.send($E.$P)
+          - pattern: '$RESP.json({..., $K: $E.$P, ...}, ...)'
+          - pattern: new Response($E.$P, ...)
+          - pattern: '$RES.json({..., $K: String($E), ...})'
+          - pattern: '$RESP.json({..., $K: String($E), ...}, ...)'
+          - pattern: new Response(String($E), ...)
+      - metavariable-regex:
+          metavariable: $P
+          regex: ^(message|stack|toString)$

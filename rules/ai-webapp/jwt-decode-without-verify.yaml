@@ -1,0 +1,18 @@
+rules:
+  - id: jwt-decode-without-verify
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      jwt.decode() reads a token without checking its signature, so anyone can
+      forge one. Use jwt.verify() (jsonwebtoken) or jwtVerify() (jose) with the
+      expected algorithm, then trust the claims.
+    metadata:
+      category: security
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: jwt.decode(...)
+      - pattern: jsonwebtoken.decode(...)
+      - pattern: jose.decodeJwt(...)
+      - pattern: decodeJwt(...)

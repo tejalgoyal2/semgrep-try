@@ -1,0 +1,29 @@
+rules:
+  - id: cors-wildcard-java
+    languages: [java]
+    severity: WARNING
+    message: >-
+      CORS allows every origin. Configure the exact origins that need access,
+      and never combine * with allowCredentials(true).
+    metadata:
+      category: security
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      owasp: "A05:2021 - Security Misconfiguration"
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: |
+          @CrossOrigin
+          $RET $M(...) { ... }
+      - pattern: |
+          @CrossOrigin
+          class $C { ... }
+      - pattern: |
+          @CrossOrigin(origins = "*")
+          $RET $M(...) { ... }
+      - pattern: |
+          @CrossOrigin("*")
+          class $C { ... }
+      - pattern: $REG.allowedOrigins("*")
+      - pattern: $REG.allowedOriginPatterns("*")
+      - pattern: $CFG.addAllowedOrigin("*")
+      - pattern: $CFG.setAllowedOrigins(List.of("*"))

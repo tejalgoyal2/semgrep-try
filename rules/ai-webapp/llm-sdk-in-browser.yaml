@@ -1,0 +1,19 @@
+rules:
+  - id: llm-sdk-in-browser
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      This LLM client is allowed to run in the browser, so its API key ships to
+      every visitor, who can then spend on your account. Call the model from a
+      server route and keep the key server-side.
+    metadata:
+      category: security
+      cwe: "CWE-522: Insufficiently Protected Credentials"
+      owasp: "A04:2021 - Insecure Design"
+      confidence: HIGH
+      ai-pattern: "flag copied from an SDK error message to make a client-side demo work"
+    pattern-either:
+      - pattern: |
+          new $SDK({..., dangerouslyAllowBrowser: true, ...})
+      - pattern: |
+          new $SDK({..., "anthropic-dangerous-direct-browser-access": "true", ...})

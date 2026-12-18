@@ -1,0 +1,19 @@
+rules:
+  - id: cors-wildcard-py
+    languages: [python]
+    severity: WARNING
+    message: >-
+      CORS allows every origin. List the exact origins that need access, and
+      never allow credentials with a wildcard origin.
+    metadata:
+      category: security
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      owasp: "A05:2021 - Security Misconfiguration"
+      confidence: MEDIUM
+      ai-pattern: "allow_origins=['*'] added to silence a browser error"
+    pattern-either:
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origin_regex=".*", ...)
+      - pattern: CORS($APP)
+      - pattern: CORS($APP, ..., origins="*", ...)
+      - pattern: 'CORS($APP, ..., resources={..., $R: {..., "origins": "*", ...}, ...}, ...)'

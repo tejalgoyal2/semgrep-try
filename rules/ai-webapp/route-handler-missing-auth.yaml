@@ -1,0 +1,42 @@
+rules:
+  - id: route-handler-missing-auth
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      This state-changing handler ($M) never calls a recognised auth check in
+      its own body. Generated routes often trust the caller. Check the session
+      or token first and return 401 when it is missing. If auth happens in a
+      helper or middleware, record a false-positive entry naming where.
+    metadata:
+      category: security
+      cwe: "CWE-306: Missing Authentication for Critical Function"
+      owasp: "A01:2021 - Broken Access Control"
+      confidence: LOW
+      ai-pattern: "endpoint generated without auth because the prompt didn't mention it"
+      limitation: >-
+        Semgrep CE matches within one function, so auth done in a called
+        helper or in middleware reads as missing. Triage decides.
+    paths:
+      # Sign-up, login and similar endpoints are public by design.
+      exclude:
+        - "**/signup/**"
+        - "**/sign-up/**"
+        - "**/login/**"
+        - "**/register/**"
+        - "**/auth/**"
+    patterns:
+      - pattern-either:
+          # Next.js app router, Cloudflare Pages Functions
+          - pattern: export async function $M(...) { ... }
+          - pattern: export function $M(...) { ... }
+          - pattern: export const $M = async (...) => { ... }
+          # Express-style routers: inline single handler, no middleware argument
+          - pattern: $APP.$M($PATH, function (...) { ... })
+          - pattern: $APP.$M($PATH, async function (...) { ... })
+          - pattern: $APP.$M($PATH, (...) => { ... })
+          - pattern: $APP.$M($PATH, async (...) => { ... })
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(POST|PUT|PATCH|DELETE|post|put|patch|delete|onRequestPost|onRequestPut|onRequestPatch|onRequestDelete)$
+      # Any recognised session, token or signature check in the handler body
+      - pattern-not-regex: (getUser|getSession|getServerSession|getToken|auth\(\)|currentUser|requireUser|requireAuth|requireSession|verifyToken|verifyJwt|jwtVerify|jwt\.verify|userForToken|isAuthenticated|authorize|verifySignature|timingSafeEqual|clerkClient|withAuth)
