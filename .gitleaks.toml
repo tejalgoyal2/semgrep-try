@@ -1,0 +1,20 @@
+# gitleaks defaults, plus rules for what this public repo must never hold.
+# No path allowlist: rule-test fixtures use low-entropy fake values instead,
+# so a real secret pasted into a fixture is still caught.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-email"
+description = "A personal email address"
+regex = '''[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|icloud|proton|uvic|bci)\.[a-z.]+'''
+
+[[rules]]
+id = "azure-devops-pat-assignment"
+description = "An Azure DevOps personal access token assigned to a variable"
+regex = '''(?i)(pat|token|azure_devops_ext_pat|system_accesstoken)\s*[:=]\s*["']?[a-z0-9]{52}\b'''
+
+[[rules]]
+id = "phone-number"
+description = "A North American phone number"
+regex = '''\(?\b[2-9]\d{2}\)?[-. ][2-9]\d{2}[-. ]\d{4}\b'''

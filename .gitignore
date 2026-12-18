@@ -1,0 +1,30 @@
+# Secrets and real values never enter this repo. Real values live only in
+# pipeline secret variables (Azure DevOps variable groups, GitHub secrets).
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+credentials
+.azure/
+.aws/
+
+# Scan output. Raw SARIF from gitleaks carries commit author emails, so only
+# the sanitized copies the gate writes are ever published, and never committed.
+out/
+*.sarif
+!rules/**/*.sarif
+grype*.json
+sbom*.json
+
+# Self-hosted Azure Pipelines agent working files
+_work/
+.agent
+.credentials
+.credentials_rsaparams
+
+# Tooling
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
