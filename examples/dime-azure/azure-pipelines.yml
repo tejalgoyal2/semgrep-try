@@ -1,0 +1,50 @@
+# What an application repo adds to adopt the shared scan. This exact file
+# runs in the Azure DevOps demo project against an import of Dime (a
+# Next.js + Supabase app built with AI help).
+#
+# Prerequisites in the project:
+#   - a GitHub service connection named `github-semgrep-try` (read-only)
+#   - an agent pool (`local-mac` here; or Microsoft-hosted ubuntu-latest)
+#   - .security/baseline.json and .security/risk-acceptance.toml in the repo
+#     (start with none; the first run in audit mode tells you what to baseline)
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+resources:
+  repositories:
+    - repository: security
+      type: github
+      name: tejalgoyal2/semgrep-try
+      ref: refs/heads/main # pin a tag or commit in production
+      endpoint: github-semgrep-try
+
+stages:
+  - template: templates/azure/security-scan.yml@security
+    parameters:
+      templateRepo: security
+      mode: enforce # was `audit` for the first week
+      failOn: error
+      pool:
+        name: local-mac
+
+  - stage: Release
+    dependsOn: [SecurityScan]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: release
+        pool:
+          name: local-mac
+        environment: dime-release # required approver configured on the environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: current
+                  artifact: sbom
+                - bash: ls -la "$(Pipeline.Workspace)/sbom"
+                  displayName: Release carries the SBOM that was scanned

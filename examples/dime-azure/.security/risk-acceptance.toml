@@ -1,0 +1,42 @@
+# Triage decisions for Dime, read by the shared scan stage in this repo's pipeline.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+fingerprint = "3de5c6e28e0328fd" # route-handler-missing-auth app/api/parse/route.ts
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Auth is in logWithAi(): lib/log-expense.ts calls supabase.auth.getUser() and returns 401 with no user. Semgrep CE does not follow the call."
+expires = 2027-12-01
+
+[[accept]]
+fingerprint = "2647fee6d8fd7df2" # route-handler-missing-auth app/api/receipt/route.ts
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Same helper as /api/parse: logWithAi() checks the Supabase session before any work."
+expires = 2027-12-01
+
+[[accept]]
+rule = "unsafe-formatstring"
+path = "lib/ai.ts"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "console.warn with a fixed template; the interpolated name is an internal provider id, not user input."
+expires = 2027-12-01
+
+[[accept]]
+rule = "raw-html-format"
+path = "lib/log-expense.ts"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "The template builds an LLM prompt, not HTML. The model's reply is parsed as JSON against a schema and never rendered as markup."
+expires = 2027-12-01
+
+[[accept]]
+fingerprint = "0cac878596cbc479" # curl-auth-header README.md:72, commit 1eac51e
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Documentation placeholder 'Bearer YOUR_TOKEN' in an old README; no real token."
+expires = 2027-12-01

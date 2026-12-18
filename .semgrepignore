@@ -1,3 +1,4 @@
 # Rule fixtures are vulnerable on purpose; semgrep --test covers them.
 rules/
 tests/
+examples/dime-azure/demo-bad-route.ts

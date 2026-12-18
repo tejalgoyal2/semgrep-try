@@ -48,6 +48,8 @@ jobs:
     permissions: { contents: read, security-events: write }
 ```
 
+**Azure DevOps setup from zero** (org, self-hosted agent, service connection, branch policy, approvals): [docs/azure-devops-setup.md](docs/azure-devops-setup.md).
+
 **Locally:** `scan/install-tools.sh && scan/run-all.sh <repo> out --mode audit`
 
 ## Rollout
