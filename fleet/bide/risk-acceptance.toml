@@ -1,0 +1,28 @@
+# Triage decisions for tejalgoyal2/bide, read by the fleet workflow.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+fingerprint = "234e9347ea89fc4e" # sql-built-from-strings-js worker/index.js:175
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Interpolates a table name, which SQL can't bind. record() is only called with the constants 'vp', 'tu' and 'al'; every value is bound with ?."
+expires = 2027-12-01
+
+[[accept]]
+rule = "unsafe-formatstring"
+path = "pipeline/score.mjs"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "console.log in an offline scoring script; the format string is a literal and the values are counts."
+expires = 2027-12-01
+
+[[accept]]
+rule = "detect-non-literal-regexp"
+path = "worker/index.js"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "The RegExp is built from RSS tag names the code passes as literals (title, link, pubDate, description), never from input."
+expires = 2027-12-01

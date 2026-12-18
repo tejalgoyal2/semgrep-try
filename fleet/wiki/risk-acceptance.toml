@@ -1,0 +1,53 @@
+# Triage decisions for tejalgoyal2/wiki, read by the fleet workflow.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+rule = "detect-non-literal-regexp"
+path = "scripts/link.mjs"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Build script; each term is passed through escapeRe() before it becomes a RegExp, and terms come from the repo's own notes."
+expires = 2027-12-01
+
+# The five generic-api-key hits are real keys, but not ours: an Operand
+# search key committed by the upstream Quartz template author in 2022
+# (commits 5ef9aad, e9aa6ae), inherited when the wiki was forked. Rotation
+# belongs to the upstream owner and Operand has shut down. Rewriting 2,000+
+# commits of shared history would break every clone for no gain.
+[[accept]]
+fingerprint = "017ae0d4aeec0d8c" # content/notes/config.md:62
+type = "accepted-risk"
+owner = "tejalgoyal2"
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+expires = 2027-03-17
+
+[[accept]]
+fingerprint = "c4c928c341895767" # content/notes/search.md:33
+type = "accepted-risk"
+owner = "tejalgoyal2"
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+expires = 2027-03-17
+
+[[accept]]
+fingerprint = "9d7f30398d07a6c3" # content/notes/search.md:39
+type = "accepted-risk"
+owner = "tejalgoyal2"
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+expires = 2027-03-17
+
+[[accept]]
+fingerprint = "5e867f66deede769" # data/config.yaml:16
+type = "accepted-risk"
+owner = "tejalgoyal2"
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+expires = 2027-03-17
+
+[[accept]]
+fingerprint = "0d0f1562cad60d66" # data/config.yaml:19
+type = "accepted-risk"
+owner = "tejalgoyal2"
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+expires = 2027-03-17

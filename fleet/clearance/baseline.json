@@ -1,0 +1,86 @@
+{
+ "generated": "2026-12-17",
+ "findings": [
+  {
+   "fingerprint": "dc8c1e0e27103faf",
+   "tool": "sca",
+   "rule": "CVE-2026-116561-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "critical"
+  },
+  {
+   "fingerprint": "875bfaf47f8e9251",
+   "tool": "sca",
+   "rule": "CVE-2026-118028-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "critical"
+  },
+  {
+   "fingerprint": "61b96c1f1113ae33",
+   "tool": "sca",
+   "rule": "CVE-2026-116600-tomcat-embed-websocket",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "a9befde3371c96b2",
+   "tool": "sca",
+   "rule": "CVE-2026-118436-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "d9d5860070159c29",
+   "tool": "sca",
+   "rule": "CVE-2026-116830-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "71d230d4928673ea",
+   "tool": "sca",
+   "rule": "CVE-2026-118233-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "10e416ebc06f505f",
+   "tool": "sca",
+   "rule": "CVE-2026-117517-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "c1c85203f12f9d7c",
+   "tool": "sca",
+   "rule": "CVE-2026-106012-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "fec3ac0d1ab086ed",
+   "tool": "sca",
+   "rule": "CVE-2026-121649-tomcat-embed-core",
+   "path": "backend/pom.xml",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  }
+ ]
+}

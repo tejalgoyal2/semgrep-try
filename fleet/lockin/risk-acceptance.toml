@@ -1,0 +1,13 @@
+# Triage decisions for tejalgoyal2/lockin, read by the fleet workflow.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+rule = "insecure-hash-algorithm-sha1"
+path = "scanner/*.py"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "SHA-1 names cache files and de-duplicates job postings. No security property depends on collision resistance."
+expires = 2027-12-01

@@ -1,0 +1,13 @@
+# Triage decisions for tejalgoyal2/sudoku-app, read by the fleet workflow.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+rule = "*"
+path = "scripts/*.js"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "Build-time scripts (icon generation, CSP hashes) run on the developer's machine over files in the repo; no user input reaches them."
+expires = 2027-12-01

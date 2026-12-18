@@ -1,0 +1,77 @@
+{
+ "generated": "2026-12-17",
+ "findings": [
+  {
+   "fingerprint": "2a42f299391172bb",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/health.yml",
+   "line": 16,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "f5389bdd39fb2e47",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/health.yml",
+   "line": 17,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "40a4df2c3e6c0985",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/scoreboard.yml",
+   "line": 19,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "ecd3d30d04fa30a7",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/scoreboard.yml",
+   "line": 20,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "3df41997e20024fd",
+   "tool": "sast",
+   "rule": "run-shell-injection",
+   "path": ".github/workflows/scoreboard.yml",
+   "line": 26,
+   "level": "error",
+   "severity": "high"
+  },
+  {
+   "fingerprint": "e81e3e4dbf6724e8",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/scoreboard.yml",
+   "line": 27,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "727e5124b4856046",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/timetable.yml",
+   "line": 27,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "8d70f90a56ce6683",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/timetable.yml",
+   "line": 28,
+   "level": "warning",
+   "severity": "medium"
+  }
+ ]
+}

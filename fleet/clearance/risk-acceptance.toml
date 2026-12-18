@@ -1,0 +1,13 @@
+# Triage decisions for tejalgoyal2/clearance, read by the fleet workflow.
+# Every entry needs owner, reason (20+ chars) and expires. Max horizon:
+# accepted-risk 90 days, false-positive 365 days. Expired entries stop
+# suppressing, so the finding blocks again until someone re-decides.
+# Match by fingerprint (exact finding) or by rule + path glob (a class).
+
+[[accept]]
+rule = "*"
+path = "samples/*"
+type = "false-positive"
+owner = "tejalgoyal2"
+reason = "samples/ holds deliberately old manifests that clearance's tests scan (see samples/EXPECTED.md). Nothing in it is built or shipped."
+expires = 2027-12-01

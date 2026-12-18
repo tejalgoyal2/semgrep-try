@@ -1,0 +1,86 @@
+{
+ "generated": "2026-12-17",
+ "findings": [
+  {
+   "fingerprint": "824d9a3036feeabd",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/check.yml",
+   "line": 16,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "7b308e54e9e227d4",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/check.yml",
+   "line": 19,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "365aa5bc9a1cc2e0",
+   "tool": "sast",
+   "rule": "github-actions-mutable-action-tag",
+   "path": ".github/workflows/check.yml",
+   "line": 23,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "e5abb7f11697b4f6",
+   "tool": "sast",
+   "rule": "npm-missing-minimum-release-age",
+   "path": ".npmrc",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "3c9371a24ae9986f",
+   "tool": "sca",
+   "rule": "GHSA-2xp8-p559-r942-css-what",
+   "path": "package-lock.json",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "d88690602de4c7a9",
+   "tool": "sca",
+   "rule": "GHSA-4x64-245j-54h4-css-what",
+   "path": "package-lock.json",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "582a20398078148b",
+   "tool": "sca",
+   "rule": "GHSA-9j36-46c5-8qff-css-what",
+   "path": "package-lock.json",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "eb882dc197ec947c",
+   "tool": "sca",
+   "rule": "GHSA-r3h5-4585-7x3w-astro",
+   "path": "package-lock.json",
+   "line": 1,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "0cea0f72e0fad707",
+   "tool": "sca",
+   "rule": "GHSA-mh32-jxcr-mh9f-astro",
+   "path": "package-lock.json",
+   "line": 1,
+   "level": "note",
+   "severity": "low"
+  }
+ ]
+}

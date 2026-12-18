@@ -1,0 +1,23 @@
+{
+ "generated": "2026-12-17",
+ "findings": [
+  {
+   "fingerprint": "6c52c38b508d6851",
+   "tool": "sast",
+   "rule": "dependabot-missing-cooldown",
+   "path": ".github/dependabot.yml",
+   "line": 5,
+   "level": "warning",
+   "severity": "medium"
+  },
+  {
+   "fingerprint": "fcdf93ed33922044",
+   "tool": "sast",
+   "rule": "dependabot-missing-cooldown",
+   "path": ".github/dependabot.yml",
+   "line": 10,
+   "level": "warning",
+   "severity": "medium"
+  }
+ ]
+}
