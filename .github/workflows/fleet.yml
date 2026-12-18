@@ -1,0 +1,31 @@
+# Scan every onboarded repo with the shared workflow. Baselines and triage
+# decisions for the fleet live here, under fleet/<repo>/, owned centrally.
+name: fleet
+
+on:
+  schedule:
+    - cron: "17 13 * * 1" # Mondays 13:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: [Dime, bide, clearance, lockin, sudoku-app, wiki]
+    uses: ./.github/workflows/security-scan.yml
+    with:
+      repository: tejalgoyal2/${{ matrix.repo }}
+      mode: enforce
+      policy-in-tools: true
+      baseline-file: fleet/${{ matrix.repo }}/baseline.json
+      risk-file: fleet/${{ matrix.repo }}/risk-acceptance.toml
+      tools-ref: ${{ github.sha }}
+      upload-sarif: false # findings belong to the scanned repo, not this one
+      artifact-name: fleet-${{ matrix.repo }}
+    permissions:
+      contents: read
+      security-events: write

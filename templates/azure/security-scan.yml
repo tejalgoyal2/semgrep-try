@@ -1,0 +1,131 @@
+# Reusable security-scan stage for Azure Pipelines.
+#
+# One stage, one job, one gate: Semgrep SAST (custom rules + registry pack),
+# Syft CycloneDX SBOM + Grype SCA, gitleaks over full history. Every scanner
+# writes SARIF; scan/gate.py applies the repo's baseline and risk-acceptance
+# file and decides pass/fail.
+#
+# Consume it from any repo (see examples/azure-pipelines.consumer.yml):
+#
+#   resources:
+#     repositories:
+#       - repository: security
+#         type: github
+#         name: tejalgoyal2/semgrep-try
+#         ref: refs/tags/v1          # pin; bump through a reviewed PR
+#         endpoint: github-semgrep-try  # GitHub service connection
+#   stages:
+#     - template: templates/azure/security-scan.yml@security
+#       parameters:
+#         templateRepo: security
+#         mode: audit               # rollout stage 1: report only
+#
+# Rollout: start every repo in `audit` (never fails, the summary says what
+# would block), commit a baseline, then switch to `enforce`: findings in the
+# baseline still report, anything new at or above failOn fails the build.
+
+parameters:
+  - name: mode
+    displayName: audit (report only) or enforce (new findings fail)
+    type: string
+    default: audit
+    values: [audit, enforce]
+  - name: failOn
+    displayName: Lowest SARIF level that blocks in enforce mode
+    type: string
+    default: error
+    values: [error, warning, note]
+  - name: baselineFile
+    type: string
+    default: .security/baseline.json
+  - name: riskFile
+    type: string
+    default: .security/risk-acceptance.toml
+  - name: templateRepo
+    displayName: Alias of the repository resource that holds this template (self when scanning semgrep-try itself)
+    type: string
+    default: self
+  - name: registryConfig
+    displayName: Semgrep registry ruleset run alongside the custom rules ('' for custom rules only)
+    type: string
+    default: p/default
+  - name: pool
+    displayName: Agent pool (Microsoft-hosted vmImage or a self-hosted pool name)
+    type: object
+    default:
+      vmImage: ubuntu-latest
+  - name: dependsOn
+    type: object
+    default: []
+
+stages:
+  - stage: SecurityScan
+    displayName: Security scan (SAST, SCA + SBOM, secrets)
+    dependsOn: ${{ parameters.dependsOn }}
+    jobs:
+      - job: scan
+        displayName: Scan and gate
+        pool: ${{ parameters.pool }}
+        timeoutInMinutes: 30
+        variables:
+          appDir: $(Pipeline.Workspace)/app
+          outDir: $(Pipeline.Workspace)/security-out
+          ${{ if eq(parameters.templateRepo, 'self') }}:
+            toolsDir: $(Pipeline.Workspace)/app
+          ${{ else }}:
+            toolsDir: $(Pipeline.Workspace)/semgrep-try
+        steps:
+          - checkout: self
+            path: app
+            fetchDepth: 0        # gitleaks reads the whole history
+            persistCredentials: false
+          - ${{ if ne(parameters.templateRepo, 'self') }}:
+              - checkout: ${{ parameters.templateRepo }}
+                path: semgrep-try
+                fetchDepth: 1
+
+          - bash: |
+              set -euo pipefail
+              rm -rf "$(outDir)"
+              "$(toolsDir)/scan/install-tools.sh"
+            displayName: Install pinned scanners (SHA-256 verified)
+
+          - bash: '"$(toolsDir)/scan/scan.sh" sast "$(appDir)" "$(outDir)"'
+            displayName: SAST - Semgrep
+            env:
+              SEMGREP_REGISTRY_CONFIG: ${{ parameters.registryConfig }}
+
+          - bash: '"$(toolsDir)/scan/scan.sh" sca "$(appDir)" "$(outDir)"'
+            displayName: SCA - Syft SBOM + Grype
+
+          - bash: '"$(toolsDir)/scan/scan.sh" secrets "$(appDir)" "$(outDir)"'
+            displayName: Secrets - gitleaks (full history)
+
+          - bash: |
+              set -uo pipefail
+              python3 "$(toolsDir)/scan/gate.py" "$(outDir)"/raw/*.sarif \
+                --mode "${{ parameters.mode }}" \
+                --fail-on "${{ parameters.failOn }}" \
+                --baseline "$(appDir)/${{ parameters.baselineFile }}" \
+                --risk-file "$(appDir)/${{ parameters.riskFile }}" \
+                --out-dir "$(outDir)"
+              rc=$?
+              echo "##vso[task.uploadsummary]$(outDir)/report/summary.md"
+              exit $rc
+            displayName: Gate (${{ parameters.mode }}, blocks on ${{ parameters.failOn }})
+
+          # CodeAnalysisLogs is the artifact name the SARIF SAST Scans Tab
+          # extension reads. Only sanitized SARIF is published; raw/ stays on
+          # the agent because gitleaks writes commit author emails into it.
+          - publish: $(outDir)/sarif
+            artifact: CodeAnalysisLogs
+            displayName: Publish SARIF
+            condition: succeededOrFailed()
+          - publish: $(outDir)/sbom
+            artifact: sbom
+            displayName: Publish CycloneDX SBOM
+            condition: succeededOrFailed()
+          - publish: $(outDir)/report
+            artifact: security-report
+            displayName: Publish summary and findings
+            condition: succeededOrFailed()

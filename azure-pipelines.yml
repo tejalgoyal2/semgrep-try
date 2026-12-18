@@ -1,0 +1,74 @@
+# semgrep-try's own pipeline in Azure DevOps: test the rules and the gate,
+# scan this repo with its own template (blocking), then release the
+# template bundle behind a manual approval on the `template-release`
+# environment.
+#
+# Runs on a self-hosted agent pool (`local-mac`): a free Azure DevOps
+# organization gets one self-hosted parallel job without a grant request.
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+variables:
+  agentPool: local-mac
+
+stages:
+  - stage: Test
+    displayName: Rule tests and gate tests
+    jobs:
+      - job: test
+        pool:
+          name: $(agentPool)
+        steps:
+          - checkout: self
+            persistCredentials: false
+          - bash: scan/install-tools.sh
+            displayName: Install pinned scanners
+          - bash: semgrep --validate --metrics=off --config rules/
+            displayName: Validate custom rules
+          - bash: semgrep --test --metrics=off rules/
+            displayName: Prove every custom rule against its fixtures
+          - bash: python3 -m unittest discover -s tests -v
+            displayName: Gate unit tests
+
+  - template: templates/azure/security-scan.yml
+    parameters:
+      mode: enforce
+      templateRepo: self
+      dependsOn: [Test]
+      pool:
+        name: local-mac
+
+  - stage: Release
+    displayName: Release template bundle
+    dependsOn: [SecurityScan]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: publish
+        displayName: Publish versioned bundle
+        pool:
+          name: $(agentPool)
+        # Approvals and checks (required approver) live on the environment
+        # in Azure DevOps, so no pipeline edit can remove them.
+        environment: template-release
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  persistCredentials: false
+                - bash: |
+                    set -euo pipefail
+                    ver="$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)"
+                    mkdir -p "$(Build.ArtifactStagingDirectory)/bundle"
+                    tar -czf "$(Build.ArtifactStagingDirectory)/bundle/semgrep-try-$ver.tgz" rules scan templates
+                    printf 'version: %s\ncommit: %s\npin with: ref: %s\n' "$ver" "$(Build.SourceVersion)" "$(Build.SourceVersion)" \
+                      > "$(Build.ArtifactStagingDirectory)/bundle/RELEASE.txt"
+                    cat "$(Build.ArtifactStagingDirectory)/bundle/RELEASE.txt"
+                  displayName: Package rules, scripts and templates
+                - publish: $(Build.ArtifactStagingDirectory)/bundle
+                  artifact: semgrep-try-release

@@ -1,0 +1,129 @@
+# Reusable security-scan workflow: the GitHub Actions twin of
+# templates/azure/security-scan.yml. Same scripts, same gate.
+#
+#   jobs:
+#     security:
+#       uses: tejalgoyal2/semgrep-try/.github/workflows/security-scan.yml@<sha>
+#       with: { mode: audit, tools-ref: <same sha> }
+#       permissions: { contents: read, security-events: write }
+name: security-scan
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: owner/name to scan; empty = the calling repo
+        type: string
+        default: ""
+      mode:
+        description: audit (report only) or enforce (new findings fail)
+        type: string
+        default: audit
+      fail-on:
+        type: string
+        default: error
+      baseline-file:
+        description: path to the baseline JSON
+        type: string
+        default: .security/baseline.json
+      risk-file:
+        description: path to the risk-acceptance TOML
+        type: string
+        default: .security/risk-acceptance.toml
+      policy-in-tools:
+        description: read baseline-file and risk-file from semgrep-try instead of the scanned repo (central fleet triage)
+        type: boolean
+        default: false
+      tools-ref:
+        description: semgrep-try ref holding the scripts and rules; pin it to the same SHA as the workflow
+        type: string
+        default: main
+      registry-config:
+        type: string
+        default: p/default
+      upload-sarif:
+        description: upload SARIF to the calling repo's code scanning
+        type: boolean
+        default: true
+      artifact-name:
+        type: string
+        default: security-scan
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan and gate (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out the repo to scan
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repository || github.repository }}
+          path: app
+          fetch-depth: 0 # gitleaks reads the whole history
+          persist-credentials: false
+      - name: Check out semgrep-try (scripts, rules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tejalgoyal2/semgrep-try
+          ref: ${{ inputs.tools-ref }}
+          path: semgrep-try
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned scanners (SHA-256 verified)
+        run: semgrep-try/scan/install-tools.sh
+      - name: SAST - Semgrep
+        run: semgrep-try/scan/scan.sh sast app out
+        env:
+          SEMGREP_REGISTRY_CONFIG: ${{ inputs.registry-config }}
+      - name: SCA - Syft SBOM + Grype
+        run: semgrep-try/scan/scan.sh sca app out
+      - name: Secrets - gitleaks (full history)
+        run: semgrep-try/scan/scan.sh secrets app out
+      - name: Gate
+        env:
+          POLICY_ROOT: ${{ inputs.policy-in-tools && 'semgrep-try' || 'app' }}
+          MODE: ${{ inputs.mode }}
+          FAIL_ON: ${{ inputs.fail-on }}
+          BASELINE: ${{ inputs.baseline-file }}
+          RISK: ${{ inputs.risk-file }}
+        run: |
+          set -uo pipefail
+          python3 semgrep-try/scan/gate.py out/raw/*.sarif \
+            --mode "$MODE" --fail-on "$FAIL_ON" \
+            --baseline "$POLICY_ROOT/$BASELINE" --risk-file "$POLICY_ROOT/$RISK" \
+            --out-dir out
+          rc=$?
+          cat out/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      # Only sanitized SARIF leaves the runner; out/raw holds commit author emails.
+      - name: Upload SARIF - Semgrep
+        if: ${{ !cancelled() && inputs.upload-sarif && hashFiles('out/sarif/semgrep.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { sarif_file: out/sarif/semgrep.sarif, category: semgrep, checkout_path: app }
+      - name: Upload SARIF - gitleaks
+        if: ${{ !cancelled() && inputs.upload-sarif && hashFiles('out/sarif/gitleaks.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { sarif_file: out/sarif/gitleaks.sarif, category: gitleaks, checkout_path: app }
+      - name: Upload SARIF - Grype
+        if: ${{ !cancelled() && inputs.upload-sarif && hashFiles('out/sarif/grype.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { sarif_file: out/sarif/grype.sarif, category: grype, checkout_path: app }
+      - name: Publish SBOM, sanitized SARIF and report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: |
+            out/sarif
+            out/sbom
+            out/report
+          retention-days: 30
