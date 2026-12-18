@@ -20,6 +20,19 @@ It ran against six real repos. Results: [docs/results.md](docs/results.md).
                                       └─ report/  summary.md (pipeline summary tab), findings.json
 ```
 
+## Running in Azure DevOps
+
+Org `tejpol`, private project `semgrep` (public projects are retired for new Azure DevOps organizations). Every job runs on the self-hosted agent pool `local-mac`.
+
+- **semgrep-try's own pipeline** (GitHub repo, via a GitHub service connection) runs test → security scan in `enforce` → release behind an approval on the `template-release` environment. Its results also post back to GitHub as Azure Pipelines checks on each commit, so they're visible from [the commit list](https://github.com/tejalgoyal2/semgrep-try/commits/main).
+- **Dime**, imported into Azure Repos, consumes the template cross-repo, exactly as an app team would. Its `main` has a branch policy: `Security scan` is required build validation, plus a minimum of one reviewer. Release waits on the `dime-release` approval check.
+- **Demo:** a PR adding a route that exposes a Supabase service-role key through a `NEXT_PUBLIC_` variable fails the required check, so it can't be completed even with a reviewer's approval.
+
+| | |
+|---|---|
+| ![semgrep-try pipeline on the self-hosted agent](docs/azure-devops/semgrep-try-run-self-hosted.png) | ![Dime main: scan passed, release passed its approval check, Scans tab](docs/azure-devops/dime-main-scan-and-approval.png) |
+| ![Demo PR blocked by the required security scan](docs/azure-devops/dime-demo-pr-blocked.png) | Setup from zero: [docs/azure-devops-setup.md](docs/azure-devops-setup.md) |
+
 ## Use it
 
 **Azure DevOps** ([full example](examples/azure-pipelines.consumer.yml)):
