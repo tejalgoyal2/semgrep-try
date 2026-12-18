@@ -2,7 +2,7 @@
 
 What this builds, all on the free tier:
 
-- **Organization** with one **public project**, `semgrep-try`
+- **Organization** `tejpol` with one **private project**, `semgrep`. New organizations can't make public projects any more: Microsoft retired the feature, and existing public projects turn private in 2027. Everything below works the same in a private project, and the self-hosted agent is free with no time limit.
 - **Agent pool** `local-mac`: a self-hosted agent on your Mac (the free tier includes one self-hosted parallel job, no grant request needed)
 - **GitHub service connection** `github-semgrep-try`, so Azure Pipelines can read this GitHub repo
 - **Pipeline 1**, `semgrep-try`: this repo's own [`azure-pipelines.yml`](../azure-pipelines.yml) runs test → security scan (enforce) → release behind an approval
@@ -32,14 +32,11 @@ The scanners (Semgrep, Syft, Grype, gitleaks) need nothing from you. The pipelin
 2. **Create new organization**. Name: `tejalgoyal2` (if taken, `tejalgoyal2-devsecops`; tell me which). Region: **Canada Central**. Solve the captcha and **Continue**.
 3. It may then ask you to create a project. Skip that until step 2.
 
-## 2. Allow public projects, then create the project
+## 2. Create the project (done: `tejpol` / `semgrep`, private)
 
-1. Bottom-left **Organization settings** → **Policies** (under Security) → turn **Allow public projects** **On**.
-2. Back on the org home page, **+ New project**:
-   - Project name: `semgrep-try`
-   - Visibility: **Public**
-   - Advanced: Version control **Git**, Work item process **Basic**
-   - **Create**
+**+ New project** → name `semgrep`, Visibility **Private**, Version control **Git** → **Create**.
+
+Leave **Organization settings → Policies → Third-party application access via OAuth** **Off**. That setting is about outside apps reaching *into* Azure DevOps. The GitHub service connection in step 4 is the other direction, and doesn't need it.
 
 ## 3. Agent pool and the agent on your Mac
 
@@ -96,7 +93,7 @@ It should say **Listening for Jobs**. In the browser, **Agent pools → local-ma
 
 ## 4. GitHub service connection
 
-1. Open the `semgrep-try` project → bottom-left **Project settings** → **Service connections** (under Pipelines) → **Create service connection** → **GitHub** → **Next**.
+1. Open the `semgrep` project → bottom-left **Project settings** → **Service connections** (under Pipelines) → **Create service connection** → **GitHub** → **Next**.
 2. Authentication: **Grant authorization**. OAuth configuration: **AzurePipelines**. **Authorize**, then approve the GitHub pop-up as tejalgoyal2.
 3. Service connection name: `github-semgrep-try` (exactly this; the Dime pipeline refers to it).
 4. Tick **Grant access permission to all pipelines**. **Save**.
@@ -174,9 +171,20 @@ For each file, use **Repos → Files** (repo `Dime`) → **⋯ → New → File*
 4. Expected: **Security scan** runs automatically and **fails**. The summary's **Blocking** table lists `client-bundled-secret-env` (a service-role key behind a `NEXT_PUBLIC_` prefix, so it would ship to every browser). Two warnings show as well: `route-handler-missing-auth` and `error-detail-leak`. **Complete** is greyed out.
 5. Abandon the PR, or delete the file on the branch and watch it go green. Screenshot both states for interviews.
 
-## 11. Tell me when you're done
+## 11. Make the proof visible (the project itself is private)
 
-Send me the org name. Public projects can be read without signing in, so I'll check the runs, policies and environments through the REST API and add the links and screenshots to the README.
+Nobody outside the org can open a private project, so publish evidence where people can see it:
+
+1. **The scan's checks on GitHub.** The `semgrep-try` pipeline builds a GitHub repo, so Azure Pipelines posts each run as a check on the GitHub commit. Anyone can see the Azure Pipelines check on any commit at github.com/tejalgoyal2/semgrep-try/commits, and I can verify it from here.
+2. **A status badge.** **Project settings → Pipelines → Settings** → turn **Disable anonymous access to badges** **Off**. Then **Pipelines → semgrep-try → ⋯ → Status badge** → copy the Markdown and send it to me. I'll add it to the README.
+3. **Screenshots.** Take each of these and drop them in this chat:
+   - **Agent pools → local-mac → Agents** (Online)
+   - Dime's **Branch policies** page
+   - the `dime-release` **Approvals and checks** page
+   - the failed demo PR from step 10, with the Blocking table visible
+   - a semgrep-try run waiting on the approval
+
+   I'll crop them, check that no email, token or URL with an ID is visible, and commit them under `docs/azure-devops/`.
 
 ## Troubleshooting
 
@@ -184,6 +192,6 @@ Send me the org name. Public projects can be read without signing in, so I'll ch
 |---|---|
 | Job stuck in **Queued** | agent not running: `cd ~/azagent && ./run.sh` |
 | `python3: command not found` on the agent | stop the agent, `brew install python`, then `./env.sh` (re-captures PATH), then `./run.sh` |
-| "No hosted parallelism has been purchased or granted" | a job is asking for a Microsoft-hosted agent. Every job here uses `local-mac`, so check that the YAML on the branch is the one from this repo |
+| "No hosted parallelism has been purchased or granted" | a job is asking for a Microsoft-hosted agent. Every job here uses `local-mac`, so check the YAML on that branch. (Microsoft-hosted jobs in a new org need a free-grant request at aka.ms/azpipelines-parallelism-request, which takes days. The self-hosted agent avoids that.) |
 | `Could not find a service connection named github-semgrep-try` | step 4 name typo, or click **Permit** on the run page |
 | Install step fails on macOS with a checksum mismatch | don't bypass it. Tell me the tool name |
