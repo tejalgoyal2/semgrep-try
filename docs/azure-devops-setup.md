@@ -26,7 +26,7 @@ The scanners (Semgrep, Syft, Grype, gitleaks) need nothing from you. The pipelin
 
 ## 1. Create the organization (in Chrome, not the Claude app's pane)
 
-1. Open **https://aex.dev.azure.com/signup/** and sign in with your personal Microsoft account (the gmail one, *not* BCI).
+1. Open **https://aex.dev.azure.com/signup/** and sign in with the Microsoft account that will own the `tejpol` org (not a BCI account).
    - If you also get "looping logins" in Chrome: open https://portal.azure.com, search the top bar for **Azure DevOps organizations**, and click **My Azure DevOps Organizations**.
    - Still stuck: try a Chrome Incognito window, or allow third-party cookies for `dev.azure.com` and `visualstudio.com` (Settings → Privacy → Third-party cookies → Sites allowed).
 2. **Create new organization**. Name: `tejalgoyal2` (if taken, `tejalgoyal2-devsecops`; tell me which). Region: **Canada Central**. Solve the captcha and **Continue**.
@@ -50,7 +50,7 @@ Leave **Organization settings → Policies → Third-party application access vi
 1. Top right, the person-with-gear icon (**User settings**) → **Personal access tokens** → **+ New Token**.
 2. Fill it in:
    - Name: `local-mac-agent-registration`
-   - Organization: yours
+   - Organization: `tejpol`
    - Expiration: **Custom → 7 days**
    - Scopes: **Custom defined** → **Show all scopes** → **Agent Pools: Read & manage** (only that)
 3. **Create**, and copy the token. It's shown once. Don't paste it in chat, a file or the repo.
@@ -100,7 +100,7 @@ It should say **Listening for Jobs**. In the browser, **Agent pools → local-ma
 
 ## 5. Install the SARIF viewer (free)
 
-**Organization settings** → **Extensions** → **Browse marketplace** → search **SARIF SAST Scans Tab** (publisher Microsoft DevLabs) → **Get it free** → pick your org → **Install**. Builds then get a **Scans** tab that renders the `CodeAnalysisLogs` artifact.
+**Organization settings** → **Extensions** → **Browse marketplace** → search **SARIF SAST Scans Tab** (publisher Microsoft DevLabs) → **Get it free** → select `tejpol` → **Install**. Nothing else to configure: any run that publishes an artifact named `CodeAnalysisLogs` containing `*.sarif` files gets a **Scans** tab on its run page. The template publishes that artifact, so the tab appears on the first run that reaches the scan.
 
 ## 6. Environments with approvals
 
@@ -108,7 +108,7 @@ For each of `template-release` and `dime-release`:
 
 1. **Pipelines** → **Environments** → **New environment**. Name as above, Resource **None**, **Create**.
 2. In the environment: **⋯** (top right) → **Approvals and checks** → **+** → **Approvals** → **Next**.
-3. Approvers: yourself. Instructions: `Check the security-report artifact before releasing.` Timeout: 1 day. **Create**.
+3. Approvers: Tejal Goyal (the account that owns `tejpol`). Instructions: `Check the security-report artifact before releasing.` Timeout: 1 day. **Create**.
 
 ## 7. Pipeline 1: semgrep-try (from GitHub)
 
@@ -122,6 +122,13 @@ For each of `template-release` and `dime-release`:
 5. **⋯ → Rename/move**: name it `semgrep-try`.
 
 If a job sits in **Queued**, the agent isn't running: go back to the `./run.sh` tab.
+
+If a job fails with **"Pipeline does not have permissions to use the referenced pool(s) local-mac"**:
+1. **Project settings** (bottom left of `semgrep`) → **Agent pools** (under Pipelines) → `local-mac` → **Security** tab.
+2. Under **Pipeline permissions**, click **+** and pick the pipeline (`tejalgoyal2.semgrep-try`, or `semgrep-try` if renamed).
+3. Re-run the failed run: **Rerun failed jobs**, or **Run new**.
+
+Do the same for `Dime` in step 8. Keep it per pipeline, and don't choose **Open access**: per-pipeline access is the least-privilege setting, and the one to describe in an interview.
 
 ## 8. Dime in Azure Repos, with Pipeline 2
 

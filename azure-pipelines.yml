@@ -13,16 +13,15 @@ pr:
   branches:
     include: [main]
 
-variables:
-  agentPool: local-mac
-
 stages:
   - stage: Test
     displayName: Rule tests and gate tests
     jobs:
       - job: test
+        # A literal pool name, not a variable: with a variable, Azure DevOps
+        # can't offer the one-click "Permit" prompt and fails the job instead.
         pool:
-          name: $(agentPool)
+          name: local-mac
         steps:
           - checkout: self
             persistCredentials: false
@@ -51,7 +50,7 @@ stages:
       - deployment: publish
         displayName: Publish versioned bundle
         pool:
-          name: $(agentPool)
+          name: local-mac
         # Approvals and checks (required approver) live on the environment
         # in Azure DevOps, so no pipeline edit can remove them.
         environment: template-release

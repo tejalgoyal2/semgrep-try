@@ -117,10 +117,12 @@ stages:
           # CodeAnalysisLogs is the artifact name the SARIF SAST Scans Tab
           # extension reads. Only sanitized SARIF is published; raw/ stays on
           # the agent because gitleaks writes commit author emails into it.
-          - publish: $(outDir)/sarif
-            artifact: CodeAnalysisLogs
+          - task: PublishBuildArtifacts@1
             displayName: Publish SARIF
             condition: succeededOrFailed()
+            inputs:
+              PathtoPublish: $(outDir)/sarif
+              ArtifactName: CodeAnalysisLogs
           - publish: $(outDir)/sbom
             artifact: sbom
             displayName: Publish CycloneDX SBOM
