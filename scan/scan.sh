@@ -40,8 +40,13 @@ case "$STEP" in
     if [ "${MAVEN_SBOM:-auto}" != "off" ]; then
       find "$TARGET" -name mvnw -maxdepth 3 -not -path '*/node_modules/*' | while read -r mvnw; do
         mod=$(dirname "$mvnw"); rel=${mod#"$TARGET"}; rel=${rel#/}; tag=$(echo "${rel:-root}" | tr '/' '_')
-        (cd "$mod" && ./mvnw -q -B org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom \
-            -DoutputFormat=json -DoutputName=bom-maven -DincludeTestScope=false)
+        # Two tries: the wrapper downloads Maven itself, and CI networks flake.
+        for try in 1 2; do
+          (cd "$mod" && ./mvnw -q -B org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom \
+              -DoutputFormat=json -DoutputName=bom-maven -DincludeTestScope=false) && break
+          [ "$try" = 2 ] && { echo "Maven SBOM failed for ${rel:-root}; refusing to report a partial SCA" >&2; exit 1; }
+          sleep 10
+        done
         cp "$mod/target/bom-maven.json" "$OUT/sbom/sbom-maven-$tag.cdx.json"
         grype "sbom:$OUT/sbom/sbom-maven-$tag.cdx.json" --quiet -o sarif="$RAW/grype-maven-$tag.sarif"
         # A build SBOM has no file locations; point findings at the module's pom.

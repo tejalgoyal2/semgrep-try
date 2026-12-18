@@ -36,7 +36,7 @@ Every finding ends in one of four outcomes. The gate enforces the paperwork.
 
 ```toml
 [[accept]]
-fingerprint = "9b4d1b3a70f4d1ca"   # one exact finding, from findings.json
+fingerprint = "3de5c6e28e0328fd"   # one exact finding, from findings.json
 type = "false-positive"            # or "accepted-risk"
 owner = "tejalgoyal2"
 reason = "Auth is in logWithAi(), which calls supabase.auth.getUser() first."

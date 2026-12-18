@@ -5,14 +5,14 @@
 # Match by fingerprint (exact finding) or by rule + path glob (a class).
 
 [[accept]]
-fingerprint = "9b4d1b3a70f4d1ca" # route-handler-missing-auth app/api/parse/route.ts
+fingerprint = "3de5c6e28e0328fd" # route-handler-missing-auth app/api/parse/route.ts
 type = "false-positive"
 owner = "tejalgoyal2"
 reason = "Auth is in logWithAi(): lib/log-expense.ts calls supabase.auth.getUser() and returns 401 with no user. Semgrep CE does not follow the call."
 expires = 2027-12-01
 
 [[accept]]
-fingerprint = "50ffbd53811ba43c" # route-handler-missing-auth app/api/receipt/route.ts
+fingerprint = "2647fee6d8fd7df2" # route-handler-missing-auth app/api/receipt/route.ts
 type = "false-positive"
 owner = "tejalgoyal2"
 reason = "Same helper as /api/parse: logWithAi() checks the Supabase session before any work."

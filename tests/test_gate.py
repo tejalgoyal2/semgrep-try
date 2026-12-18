@@ -143,6 +143,16 @@ expires = 2026-12-01
         self.assertNotIn("Someone", text)
         self.assertIn("abc123", text)
 
+    def test_fingerprint_ignores_rules_directory(self):
+        """Semgrep prefixes custom rule ids with the rules path, which differs per agent."""
+        _, f1, _ = self.run_gate()
+        doc = json.loads((self.dir / "raw" / "semgrep.sarif").read_text())
+        for r in doc["runs"][0]["results"]:
+            r["ruleId"] = "home.runner.work.x." + r["ruleId"]
+        (self.dir / "raw" / "semgrep.sarif").write_text(json.dumps(doc))
+        _, f2, _ = self.run_gate()
+        self.assertEqual(f1["sql-built-from-strings-js"]["fingerprint"], f2["sql-built-from-strings-js"]["fingerprint"])
+
 
 if __name__ == "__main__":
     unittest.main()

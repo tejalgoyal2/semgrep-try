@@ -97,7 +97,9 @@ def normalize(sarif_paths: list[Path]) -> tuple[list[dict], list[tuple[Path, dic
                     "level": level,
                     "severity": severity(kind, level, rule),
                     "message": (res.get("message", {}).get("text", "") or "")[:300],
-                    "_base": hashlib.sha256(f"{kind}|{rid}|{path}|{key}".encode()).hexdigest()[:16],
+                    # short_rule, not rid: Semgrep prefixes custom rule ids with
+                    # the rules directory's path, which differs per agent.
+                    "_base": hashlib.sha256(f"{kind}|{short_rule}|{path}|{key}".encode()).hexdigest()[:16],
                     "_res": res,
                 })
     # Identical snippets in one file get an occurrence index, in line order.

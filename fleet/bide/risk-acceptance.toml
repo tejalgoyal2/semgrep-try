@@ -5,7 +5,7 @@
 # Match by fingerprint (exact finding) or by rule + path glob (a class).
 
 [[accept]]
-fingerprint = "234e9347ea89fc4e" # sql-built-from-strings-js worker/index.js:175
+fingerprint = "f2cc864d7170a4cd" # sql-built-from-strings-js worker/index.js:175
 type = "false-positive"
 owner = "tejalgoyal2"
 reason = "Interpolates a table name, which SQL can't bind. record() is only called with the constants 'vp', 'tu' and 'al'; every value is bound with ?."
