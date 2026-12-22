@@ -73,7 +73,7 @@ The lesson behind [the intake checklist](ai-app-intake.md): **an SBOM is only as
 
 ## Custom rules on real code
 
-- **Fixtures:** 15 rules with 76 annotated cases, 38 that must match (`ruleid:`) and 38 that must not (`ok:`). CI runs them on every push.
+- **Fixtures:** 15 rules with 72 annotated cases, 38 that must match (`ruleid:`) and 34 that must not (`ok:`). CI runs them on every push.
 - **On the six repos, rules v1 flagged 12 matches, all false positives.** Two tuning passes fixed the causes, and each fix added a fixture case:
   - the SQL rule treated any `.get()` call as a query, which caught Angular's `HttpClient.get` and a storage `get` (4 hits)
   - interpolated table names from a fixed list (`for (const t of ['vp','tu','al'])` or an `includes()` guard) were flagged as injection (4 hits)

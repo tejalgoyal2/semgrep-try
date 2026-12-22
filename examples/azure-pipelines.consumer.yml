@@ -27,7 +27,7 @@ stages:
   - template: templates/azure/security-scan.yml@security
     parameters:
       templateRepo: security
-      mode: enforce # was `audit` for the first week
+      mode: enforce # start new repos on `audit`; in this demo Dime went straight to enforce
       failOn: error
       pool:
         name: local-mac

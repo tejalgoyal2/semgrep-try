@@ -12,7 +12,7 @@
 #       - repository: security
 #         type: github
 #         name: tejalgoyal2/semgrep-try
-#         ref: refs/tags/v1          # pin; bump through a reviewed PR
+#         ref: refs/heads/main       # no release tags exist yet; pin a tag or commit once they do
 #         endpoint: github-semgrep-try  # GitHub service connection
 #   stages:
 #     - template: templates/azure/security-scan.yml@security
@@ -88,7 +88,7 @@ stages:
               set -euo pipefail
               rm -rf "$(outDir)"
               "$(toolsDir)/scan/install-tools.sh"
-            displayName: Install pinned scanners (SHA-256 verified)
+            displayName: Install pinned scanners (gitleaks, Syft, Grype SHA-256 verified; Semgrep version-pinned)
 
           - bash: '"$(toolsDir)/scan/scan.sh" sast "$(appDir)" "$(outDir)"'
             displayName: SAST - Semgrep

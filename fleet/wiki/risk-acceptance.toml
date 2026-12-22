@@ -21,33 +21,33 @@ expires = 2027-12-01
 fingerprint = "017ae0d4aeec0d8c" # content/notes/config.md:62
 type = "accepted-risk"
 owner = "tejalgoyal2"
-reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service believed discontinued (unconfirmed). Re-check at expiry."
 expires = 2027-03-17
 
 [[accept]]
 fingerprint = "c4c928c341895767" # content/notes/search.md:33
 type = "accepted-risk"
 owner = "tejalgoyal2"
-reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service believed discontinued (unconfirmed). Re-check at expiry."
 expires = 2027-03-17
 
 [[accept]]
 fingerprint = "9d7f30398d07a6c3" # content/notes/search.md:39
 type = "accepted-risk"
 owner = "tejalgoyal2"
-reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service believed discontinued (unconfirmed). Re-check at expiry."
 expires = 2027-03-17
 
 [[accept]]
 fingerprint = "5e867f66deede769" # data/config.yaml:16
 type = "accepted-risk"
 owner = "tejalgoyal2"
-reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service believed discontinued (unconfirmed). Re-check at expiry."
 expires = 2027-03-17
 
 [[accept]]
 fingerprint = "0d0f1562cad60d66" # data/config.yaml:19
 type = "accepted-risk"
 owner = "tejalgoyal2"
-reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service defunct. Re-check at expiry."
+reason = "Upstream Quartz author's Operand key from 2022 history; not ours to rotate, service believed discontinued (unconfirmed). Re-check at expiry."
 expires = 2027-03-17
